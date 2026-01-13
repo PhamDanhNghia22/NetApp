@@ -1,0 +1,161 @@
+@model IEnumerable<Invoice>
+<div class="container-fluid">
+    <div class="table-invoice">
+        <table class="table table-bordered">
+            <thead class="table-dark">
+                <tr>
+                    <th>Id</th>
+                    <th>Tên khách hàng</th>
+                    <th>Địa chỉ</th>
+                    <th>Số điện thoại</th>
+                    <th>Trạng thái</th>
+                    <th colspan="2"></th>
+
+                </tr>
+            </thead>
+            <tbody>
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            @item.Id
+                        </td>
+                        <td>@item.CustomerName</td>
+                        <td>@item.Address</td>
+                        <td>@item.Phone</td>
+                        <td data-id="@item.Id">
+                            <select asp-for="@item.StatusId" class="StatusId form-select">
+                                @foreach (Status status in ViewBag.Status)
+                                {
+                                    @if (@item.StatusId == status.Id)
+                                    {
+                                        <option selected value="@status.Id">@status.StatusName</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@status.Id">@status.StatusName</option>
+                                    }
+
+                                }
+
+                            </select>
+
+                        </td>
+                        <td data-id="@item.Id">
+                            <button type="button" class="btn btn-outline-secondary btn-InvoiceDetails">Chi tiết</button>
+                        </td>
+                    </tr>
+
+
+                }
+
+
+            </tbody>
+        </table>
+    </div>
+
+
+    <!-- Modal -->
+    <div class="modal fade" id="InvoiceDetails" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Chi tiết đơn hàng</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <table class="table InvoiceDetailsTable" name="InvoiceDetailsTable">
+                        <thead>
+                            <tr>
+                                <th>Hình ảnh</th>
+                                <th>Tên sản phẩm</th>
+                                <th>Giá x số lượng</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+
+                        </tbody>
+                        <tfoot>
+
+                        </tfoot>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+</div>
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $(".btn-InvoiceDetails").click(function () {
+                let InvoiceId = $(this).closest('td').attr("data-id");
+                let total = 0;
+                // alert(InvoiceId);
+                $.post(`/admin/invoice/InvoiceDetails/${InvoiceId}`, function (res) {
+                    // console.log(res);
+
+                    let arr = res['invoiceDetails']
+                    $('table.InvoiceDetailsTable tbody').empty(); // empty sẽ xóa dữ liệu trước khi chèn dữ liệu mói
+                    $('table.InvoiceDetailsTable tfoot').empty(); // empty sẽ xóa dữ liệu trước khi chèn dữ liệu mói
+                    for (var i in arr) {
+                        let subTotal = arr[i]["price"] * arr[i]['quantity']
+                        total += subTotal;
+                        $('table.InvoiceDetailsTable tbody').append(
+                            `
+                                                <tr>
+                                                    <td><img src="/images/products/${arr[i]["imageUrl"]}" width="100" class="img-fluid"> </td>
+                                                    <td>${arr[i]["productName"]}</td>
+                                                    <td>${arr[i]["price"]} x ${arr[i]['quantity']}</td>
+                                                    <td></td>
+                                                </tr>
+                        
+                            `
+
+                        )
+
+                    }
+                    $('table.InvoiceDetailsTable tfoot').append(
+                        `
+                                    <tr>
+                                       <td colspan="1">Total</td>
+                                        <td>${total}</td>
+                                    </tr>
+                            
+                        `
+                    )
+                })
+                new bootstrap.Modal("#InvoiceDetails").show()
+            })
+
+            $('.StatusId').change(function () {
+            let Id = $(this).closest('td').attr('data-id');
+            let StatusId = $(this).val();
+            $.post('/admin/invoice/update', { 'Id': Id, 'StatusId': StatusId }, function (res) {
+                // console.log(res)
+                if (res.status == 200) {
+                        Swal.fire({
+                            position: "top-end",
+                            icon: "success",
+                            title: res.mess,
+                            showConfirmButton: false,
+                            timer: 1500
+                        }).then(() => {
+                            window.location.reload();
+                        })
+
+                    }
+            })
+        })
+        })
+
+        
+
+    </script>
+}

@@ -1,0 +1,33 @@
+@model IEnumerable<Product>
+
+<div class="container-fluid">
+    <div class="new-products">
+        <h4>New product</h4>
+        <div class="row justify-content-evenly py-3">
+            @foreach (var item in Model)
+            {
+                <div class="col-xl-3 my-2">
+                    <div class="card">
+                        <div class="img-cover text-center">
+                            <img src="/images/products/@item.ImageUrl" width="250" class="img-fluid" alt="">
+                        </div>
+
+                        <a href="/home/productDetail/@item.Id" class="card-body">
+                            <h6 class="card-title text-truncate">@item.Name</h6>
+                            <p class="card-text">@item.Price</p>
+                        </a>
+                        <div class="card-footer">
+                            <form action="/cart/add" method="post">
+                                <input type="hidden" name="ProductId" value="@item.Id">
+                                <input type="hidden" name="Quantity" value="1">
+                                <button class="btn btn-outline-danger">Thêm giỏ háng</button>
+                            </form>
+
+                        </div>
+                    </div>
+                </div>
+            }
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,75 @@
+@model Product
+<div class="container-fluid">
+    <div asp-validation-summary="All"></div>
+    <form id="FrmCreateProduct" name="FrmCreateProduct" enctype="multipart/form-data" method="post" class="p-3">
+        <div class="form-group m-2">
+            <label for="">Tên sản phẩm</label>
+            <input type="text" class="form-control" asp-for="Name">
+        </div>
+        <div class="form-group m-2">
+            <label for="">Giá sản phẩm</label>
+            <input type="number" class="form-control" asp-for="Price">
+        </div>
+        <div class="form-group m-2">
+            <label for="">Số lượng</label>
+            <input type="number" class="form-control" name="Quantity" asp-for="Quantity">
+        </div>
+        <div class="form-group m-2">
+            <label for="">Hình ảnh</label>
+            <input type="file" class="form-control" name="f" id="f" accept="image/*">
+        </div>
+        <div class="form-group m-2">
+            <label for="">Danh mục sản phẩm </label>
+            <select asp-for="subCategoryId" class="form-select">
+                @foreach (SubCategory item in ViewBag.SubCategories)
+                {
+                    <option value="@item.Id">@item.Name</option>
+                }
+
+
+            </select>
+        </div>
+        <div class="form-group m-2">
+            <label for="">Mô tả sản phẩm</label>
+            <textarea asp-for="Description" class="form-control" rows="3" cols="10"></textarea>
+        </div>
+
+        <div class="form-group">
+            <a href="/admin/product/index" class="btn btn-outline-secondary">Danh sách</a>
+            <button class="btn btn-outline-primary">Lưu</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $("#FrmCreateProduct").submit(function (e) {
+                e.preventDefault();
+                let frmData = new FormData($("#FrmCreateProduct")[0]);
+                $.ajax({
+                    url: "/admin/product/create",
+                    method: "POST",
+                    data: frmData,
+                    processData: false,
+                    contentType: false,
+                    success: function (res) {
+                        // console.log(res)
+                        if (res.status == 201) {
+                            Swal.fire({
+                                position: "top-end",
+                                icon: "success",
+                                title: res.mess,
+                                showConfirmButton: false,
+                                timer: 1500
+                            }).then(() => {
+                                window.location.href = "/admin/product/index"
+                            })
+
+                        }
+                    }
+                })
+            })
+        })
+    </script>
+}

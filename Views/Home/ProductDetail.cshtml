@@ -1,0 +1,27 @@
+@model Product
+<div class="container-fluid">
+    <div class="row justify-content-center py-2">
+        <div class="col-xl-3">
+            <img src="/images/products/@Model.ImageUrl" width="300" class="img-fluid" alt="" srcset="">
+        </div>
+        <div class="col-xl-8 info-productDetail">
+            <h4>@Model.Name</h4>
+            <span>Số lượng: @(Model.Quantity == 0 ? "Hết hàng": @Model.Quantity )</span>
+            <p>@Model.Price</p>
+            @if(Model.Quantity > 0){
+                <form action="/cart/add" method="post">
+                <input type="hidden" name="ProductId" value="@Model.Id">
+                <input type="number" name="Quantity" value="1">
+                <button class="btn btn-outline-danger">Thêm giỏ háng</button>
+                </form>
+            }
+            
+            <div class="description">
+                <h5>Mô tả:</h5>
+                <p>@Model.Description</p>
+            </div>
+
+
+        </div>
+    </div>
+</div>

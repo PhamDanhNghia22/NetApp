@@ -1,0 +1,159 @@
+@model IEnumerable<Category>
+<div class="container-fluid">
+
+    <div class="content">
+
+        <div class="col-xl-12 p-3">
+            <div class="row">
+                <div class="col-xl-4 m-2">
+                    <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal"
+                        data-bs-target="#CreateCategoryeModal">
+                        Thêm mới
+                    </button>
+                </div>
+            </div>
+            <div class="category-table">
+                <table class="table table-bordered">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Id</th>
+                            <th>Tên danh mục</th>
+                            <th>Danh mục con</th>
+                            <th colspan="2">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.Id</td>
+                                <td>@item.Name</td>
+                                <td><a href="/admin/category/subcategory/@item.Id">Xem</a></td>
+                                <td data-id="@item.Id">
+                                    <button class="btn btn-outline-warning btn-EditCate">Sửa</button>
+                                    <button class="btn btn-outline-danger btn-DelCate">Xóa</button>
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Modal -->
+        <div class="modal fade" id="CreateCategoryeModal" tabindex="-1" aria-labelledby="exampleModalLabel"
+            aria-hidden="true">
+            <div class="modal-dialog">
+                <form class="modal-content" id="FrmCreateCategory" name="FrmCreateCategory" method="POST">
+                    <div class="modal-header">
+                        <h1 class="modal-title fs-5" id="exampleModalLabel">Thêm mới danh mục</h1>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="text" class="form-control CategoryName" name="CategoryName">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button class="btn-saveCate btn btn-primary">Save changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="modal fade" id="EditCategoryModal" tabindex="-1" aria-labelledby="exampleModalLabel"
+            aria-hidden="true">
+            <div class="modal-dialog">
+                <form class="modal-content" id="FrmEditCategory" name="FrmEditCategory" method="POST">
+                    <div class="modal-header">
+                        <h1 class="modal-title fs-5" id="exampleModalLabel">Thêm mới danh mục</h1>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="text" class="form-control CategoryName" name="CategoryName">
+                        <input type="hidden" class="form-control CategoryId" name="CategoryId">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button class="btn-saveCate btn btn-primary">Save changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+@section Scripts {
+    <script>
+        $("#FrmCreateCategory").submit(function (e) {
+            e.preventDefault();
+            let name = $(FrmCreateCategory['CategoryName']).val();
+            // alert(name)
+            $.post("/admin/category/create", { "name": name }, function (res) {
+                // console.log(res)
+                if (res.status == 201) {
+                    Swal.fire({
+                        title: res.mess,
+                        icon: "success",
+                        draggable: true
+                    }).then(() => {
+                        window.location.reload()
+                    });
+                }
+            })
+        })
+
+        $(".btn-EditCate").click(function(){
+            let id = $(this).closest('td').attr('data-id')
+            $.get(`/admin/category/edit/${id}`,function(res){
+                 $(FrmEditCategory['CategoryId']).val(res['id'])
+                 $(FrmEditCategory['CategoryName']).val(res['name'])
+            })
+            new bootstrap.Modal("#EditCategoryModal").show()
+        })
+
+        $("#FrmEditCategory").submit(function(e){
+            e.preventDefault();
+            let id = $(FrmEditCategory['CategoryId']).val();
+            let name = $(FrmEditCategory['CategoryName']).val();
+            $.post(`/admin/category/update/`,{'id': id, 'name': name},function(res){
+                if (res.status == 200) {
+                    Swal.fire({
+                        title: res.mess,
+                        icon: "success",
+                        draggable: true
+                    }).then(() => {
+                        window.location.reload()
+                    });
+                }
+            })
+
+        })
+
+        $(".btn-DelCate").click(function () {
+            let id = $(this).closest('td').attr('data-id')
+            Swal.fire({
+                title: "Bạn có chắc xóa không? Nếu xóa subcategory của bạn sẽ bị xóa luôn ",
+                showCancelButton: true,
+                confirmButtonText: "Xóa",
+            }).then((result) => {
+                /* Read more about isConfirmed, isDenied below */
+                if (result.isConfirmed) {
+                    $.post(`/admin/category/delete/${id}`, (res) => {
+                        // console.log(res)
+                        if (res.status == 200) {
+                            Swal.fire("Đã xóa!", "", "success").then(() => {
+                                window.location.reload()
+                            });
+                        }
+                    })
+
+                } 
+            });
+
+
+        })
+    </script>
+
+}

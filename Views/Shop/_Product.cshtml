@@ -1,0 +1,28 @@
+@model IEnumerable<Product>
+
+<div class="shop-product">
+    <div class="row ">
+        @foreach (var item in Model)
+        {
+            <div class="col-lg-4 col-md-6 col-6 my-2">
+                <div class="card">
+                    <img src="/images/products/@item.ImageUrl" alt="">
+                    <a href="/home/productDetail/@item.Id" class="card-body">
+                        <h6 class="card-title text-truncate">@item.Name</h6>
+                        <p class="card-text">@item.Price</p>
+                    </a>
+                    <div class="card-footer">
+                        <form action="/cart/add" method="post">
+                            <input type="hidden" name="ProductId" value="@item.Id">
+                            <input type="number" name="Quantity" value="1">
+                            <button class="btn btn-outline-danger">Thêm giỏ háng</button>
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+
+        }
+
+    </div>
+</div>

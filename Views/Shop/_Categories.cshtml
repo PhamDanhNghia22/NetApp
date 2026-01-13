@@ -1,0 +1,31 @@
+<div class="accordion" id="accordionExample">
+                    @foreach (Category item in ViewBag.Categories)
+                    {
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                                    data-bs-target="#collapseOne-@item.Id" aria-expanded="true" aria-controls="collapseOne">
+                                    @item.Name
+                                </button>
+                            </h2>
+
+                            <div id="collapseOne-@item.Id" class="accordion-collapse collapse "
+                                data-bs-parent="#accordionExample">
+
+                                <div class="accordion-body">
+                                    @if (item.SubCategories != null)
+                                    {
+                                        <ul class="nav flex-column">
+                                            @foreach (SubCategory sub in item.SubCategories)
+                                            {
+                                                <li class="nav-item"><a class="nav-link" href="/shop/productbycategory/@sub.Id">@sub.Name</a></li>
+                                            }
+                                        </ul>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+
+                </div>

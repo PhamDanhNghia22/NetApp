@@ -1,0 +1,99 @@
+@model IEnumerable<Cart>
+<div class="container-fluid">
+    <div class="content">
+
+        <div class="col-xl-12 p-3">
+            <h4>Giỏ hàng của bạn</h4>
+            <div class="category-table">
+                <table class="table table-bordered">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Id</th>
+                            <th>Tên sản phẩm</th>
+                            <th>Giá</th>
+                            <th>Số lượng</th>
+                            <th >Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.Id</td>
+                                <td>
+                                    @item.product?.Name
+
+                                </td>
+                                <td>
+                                    @item.product?.Price
+
+                                </td>
+                                <td>
+                                    <input type="number" name="Quantity" class="Quantity" value="@item.Quantity" data-id="@item.product?.Id" data-code="@item.CartCode">
+                                </td>
+                                <td data-id="@item.product?.Id">
+                                    <button class="btn btn-outline-danger btn-DelCart">Xóa</button>
+                                </td>
+                            </tr>
+                        }
+
+
+
+                    </tbody>
+                    <tfoot>
+                        <td colspan="4">Total</td>
+                        <td>@Model.Sum(c=> c.product?.Price * c.Quantity)</td>
+                    </tfoot>
+                </table>
+            </div>
+            <div class="checkout">
+                <a href="/invoice/checkout" class="btn btn-outline-danger btn-checkout">Check out</a>
+            </div>
+        </div>
+
+
+    </div>
+</div>
+@section Scripts{
+    <script>
+        $(document).ready(function(){
+            $(".Quantity").click(function(){
+                let qty = $(this).val();
+                let productId = $(this).attr("data-id");
+                // alert(productId +" "+qty);
+                $.post("/cart/update",{'productId': productId, 'Quantity': qty},function(res){
+                    // console.log(res)
+                    if(res.status ==200){
+                        Swal.fire({
+                                position: "top-end",
+                                icon: "success",
+                                title: res.mess,
+                                showConfirmButton: false,
+                                timer: 1500
+                            }).then(() => {
+                                window.location.reload();
+                            })
+                    }
+                })
+            })
+            $(".btn-DelCart").click(function(){
+                let productId = $(this).closest("td").attr("data-id");
+                // alert(productId);
+                $.post("/cart/delete",{'productId': productId},function(res){
+                    // console.log(res)
+                    if(res.status ==200){
+                        Swal.fire({
+                                position: "top-end",
+                                icon: "success",
+                                title: res.mess,
+                                showConfirmButton: false,
+                                timer: 1500
+                            }).then(() => {
+                                window.location.reload();
+                            })
+                    }
+                })
+            })
+        })
+    </script>
+}

@@ -1,0 +1,174 @@
+@using Microsoft.AspNetCore.Identity
+<div class="container-fluid">
+
+    <div class="content">
+        <div class="row">
+            <div class="col-xl-4 m-2">
+                <button class="add-role btn btn-outline-primary w-50" data-bs-toggle="modal"
+                    data-bs-target="#CreateRoleModal">
+                    Thêm vai trò</button>
+            </div>
+
+        </div>
+        <div class="col-xl-12 p-3">
+            <div class="category-table">
+                <table class="table table-bordered">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Id</th>
+                            <th>Email</th>
+                            <th>UserName</th>
+                            <th colspan="2"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (IdentityUser item in ViewBag.Users)
+                        {
+                            <tr>
+                                <td>@item.Id</td>
+                                <td>@item.Email</td>
+                                <td>@item.UserName</td>
+                                <td data-userId="@item.Id">
+                                    <button class="btn btn-outline-success btn-UserInRole">vai trò</button>
+                                </td>
+
+
+                            </tr>
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="modal fade" id="CreateRoleModal" tabindex="-1" aria-labelledby="exampleModalLabel"
+            aria-hidden="true">
+            <div class="modal-dialog">
+                <form class="modal-content" id="FrmCreateRole" name="FrmCreateRole" method="POST">
+                    <div class="modal-header">
+                        <h1 class="modal-title fs-5" id="exampleModalLabel">Thêm mới vai trò</h1>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="text" class="form-control" name="NameRole">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button class="btn-saveCate btn btn-primary">Save changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="modal" id="ModalRole" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Role</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body ">
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title"></div>
+                            </div>
+                            <div class="card-body"></div>
+                            <div class="card-footer">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Role</th>
+                                            <th>Cheked</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (ViewBag.Roles != null)
+                                        {
+                                            @foreach (IdentityRole item in ViewBag.Roles)
+                                            {
+                                                <tr>
+                                                    <td>@item.Name</td>
+                                                    <td>
+                                                        <input type="checkbox" class="addUserInRole" value="@item.Id" />
+                                                    </td>
+                                                </tr>
+
+                                            }
+
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="modal-footer">
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            let id;
+            $("#FrmCreateRole").submit(function (e) {
+                e.preventDefault();
+                let NameRole = $(FrmCreateRole["NameRole"]).val();
+                // alert(NameRole);
+                $.post("/admin/role/create", { 'NameRole': NameRole }, function (res) {
+                    // console.log(res)
+                    if (res.status == 201) {
+                        Swal.fire({
+                            position: "top-end",
+                            icon: "success",
+                            title: res.mess,
+                            showConfirmButton: false,
+                            timer: 1500
+                        }).then(() => {
+                            window.location.reload();
+                        })
+                    }
+                })
+            })
+
+            $(".btn-UserInRole").click(function () {
+                id = $(this).closest("td").attr("data-userId")
+                $.post(`/admin/role/GetUserInRole/${id}`,function(res){
+                    console.log(res);
+                    let arr= res['userInRole'];
+                    $('input.addUserInRole').prop('checked', false)
+                    for(var i in arr){
+                        $(`input[value="${arr[i]['roleId']}"]`).prop("checked", res['isChecked']);
+                    }
+                })
+                new bootstrap.Modal("#ModalRole").show()
+                // alert(id);
+            })
+
+            $(".addUserInRole").click(function () {
+                let RoleId = $(this).val();
+                // alert(id +"<br/>"+RoleId);
+                $.post("/admin/role/createUserInRole", { "UserId": id, "RoleId": RoleId }, function (res) {
+                    // console.log(res)
+                    if (res.status == 201) {
+                        Swal.fire({
+                            position: "top-end",
+                            icon: "success",
+                            title: res.mess,
+                            showConfirmButton: false,
+                            timer: 1500
+                        }).then(() => {
+                            window.location.reload();
+                        })
+                    }
+                })
+            })
+        })
+    </script>
+}

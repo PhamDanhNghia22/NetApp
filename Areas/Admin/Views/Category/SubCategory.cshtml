@@ -1,0 +1,208 @@
+@model IEnumerable<SubCategory>
+<div class="container-fluid">
+
+    <div class="content">
+
+        <div class="col-xl-12 p-3">
+            <div class="row">
+                <div class="row col-xl-5 m-2">
+                    <div class="col-xl-4">
+                        <a href="/admin/category" class="btn btn-outline-info">Danh sách danh mục</a>
+                    </div>
+                    <div class="col-xl-3 ">
+                        <button type="button" class="btn btn-outline-primary btn-CreateSubCate">
+                            Thêm mới
+                        </button>
+                    </div>
+
+
+
+                </div>
+            </div>
+            <div class="category-table">
+                <table class="table table-bordered">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Id</th>
+                            <th>Tên danh mục</th>
+                            <th>Danh mục cha</th>
+                            <th colspan="2">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.Id</td>
+                                <td>@item.Name</td>
+                                <td>@item.Category?.Name</td>
+                                <td data-id="@item.Id">
+                                    <button class="btn btn-outline-warning btn-EditSubCate">Sửa</button>
+                                    <button class="btn btn-outline-danger btn-DelSubCate">Xóa</button>
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Modal -->
+        <div class="modal fade" id="CreateSubCategoryeModal" tabindex="-1" aria-labelledby="exampleModalLabel"
+            aria-hidden="true">
+            <div class="modal-dialog">
+                <form class="modal-content" id="FrmCreateSubCategory" name="FrmCreateSubCategory" method="POST">
+                    <div class="modal-header">
+                        <h1 class="modal-title fs-5" id="exampleModalLabel">Thêm mới danh mục con</h1>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="text" class="form-control SubCategoryName" name="SubCategoryName">
+                    </div>
+                    <div class="modal-body">
+                        <label for="">Danh muc cha</label>
+                        <select name="CategoryId" id="CategoryId" class="form-select">
+                            <option value="0">--Chọn danh mục---</option>
+                            @foreach (Category item in ViewBag.Categories)
+                            {
+                                <option value="@item.Id" >@item.Name</option>
+
+                            }
+
+
+
+
+
+                        </select>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button class="btn-saveCate btn btn-primary">Save changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="modal fade" id="EditSubCategoryModal" tabindex="-1" aria-labelledby="exampleModalLabel"
+            aria-hidden="true">
+            <div class="modal-dialog">
+                <form class="modal-content" id="FrmEditSubCategory" name="FrmEditSubCategory" method="POST">
+                    <div class="modal-header">
+                        <h1 class="modal-title fs-5" id="exampleModalLabel">Cập nhật danh mục</h1>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="text" class="form-control CategoryName" name="SubCategoryName">
+                        <input type="hidden" class="form-control CategoryId" name="SubCategoryId">
+                    </div>
+                    <div class="modal-body">
+                        <select name="CategoryId" id="CategoryId" class="form-select">
+                            <option value="0">--Chọn danh mục---</option>
+                        </select>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button class="btn-saveCate btn btn-primary">Save changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+@section Scripts {
+    <script>
+        $('.btn-CreateSubCate').click(function () {
+            new bootstrap.Modal("#CreateSubCategoryeModal").show();
+        })
+        $("#FrmCreateSubCategory").submit(function (e) {
+            e.preventDefault();
+            let name = $(FrmCreateSubCategory['SubCategoryName']).val();
+            let categoryId = $(FrmCreateSubCategory['CategoryId']).val();
+            // alert(name +" "+ categoryId)
+            $.post("/admin/category/CreateSubCategory", { "name": name, 'categoryId': categoryId }, function (res) {
+                // console.log(res)
+                if (res.status == 201) {
+                    Swal.fire({
+                        title: res.mess,
+                        icon: "success",
+                        draggable: true
+                    }).then(() => {
+                        window.location.reload()
+                    });
+                }
+            })
+        })
+
+        $(".btn-EditSubCate").click(function () {
+            let id = $(this).closest('td').attr('data-id')
+            let select = $(FrmEditSubCategory['CategoryId'])
+            $.get(`/admin/category/getsubcategory/${id}`, function (res) {
+                // console.log(res)
+                $(FrmEditSubCategory['SubCategoryId']).val(res['subCate']['id'])
+                $(FrmEditSubCategory['SubCategoryName']).val(res['subCate']['name'])
+                // $('#SelectCategoryId').val(res['categoryId'])
+                $.each(res.category, function (index, item) {
+                    if (res['subCate']['categoryId'] == item.id) {
+                        select.append(`<option selected value="${item.id}">${item.name}</option>`)
+                    } else {
+                        select.append(`<option value="${item.id}">${item.name}</option>`)
+                    }
+
+
+                })
+
+            })
+            new bootstrap.Modal("#EditSubCategoryModal").show()
+        })
+
+        $("#FrmEditSubCategory").submit(function (e) {
+            e.preventDefault();
+            let id = $(FrmEditSubCategory['SubCategoryId']).val();
+            let name = $(FrmEditSubCategory['SubCategoryName']).val();
+            let categoryId = $(FrmEditSubCategory['CategoryId']).val();
+
+            // console.log(id +" "+name+" "+categoryId)
+
+            $.post(`/admin/category/SubCategoryUpdate/`, { 'id': id, 'name': name, 'categoryId': categoryId }, function (res) {
+                if (res.status == 200) {
+                    Swal.fire({
+                        title: res.mess,
+                        icon: "success",
+                        draggable: true
+                    }).then(() => {
+                        window.location.reload()
+                    });
+                }
+            })
+
+        })
+
+        $(".btn-DelSubCate").click(function () {
+            let id = $(this).closest('td').attr('data-id')
+            // alert(id);
+            Swal.fire({
+                title: "Bạn có chắc xóa không?",
+                showCancelButton: true,
+                confirmButtonText: "Xóa",
+            }).then((result) => {
+                /* Read more about isConfirmed, isDenied below */
+                if (result.isConfirmed) {
+                    $.post(`/admin/category/SubCateDelete/${id}`, (res) => {
+                        if (res.status == 200) {
+                            Swal.fire("Đã xóa!", "", "success").then(() => {
+                                window.location.reload()
+                            });
+                        }
+                    })
+
+                }
+            });
+
+
+        })
+    </script>
+
+}

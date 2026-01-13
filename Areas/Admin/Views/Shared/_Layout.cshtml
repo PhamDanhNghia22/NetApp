@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <style>
+    html,body{
+        height: 100%;
+        margin: 0;
+        padding: 0;
+    }
+     main{
+        min-height: 100vh;
+     }
+    </style>
+</head>
+
+<body>
+    <div class="container-xl-fluid">
+        <header class="header container-fluid bg-dark" data-bs-theme="dark">
+            <nav class="navbar navbar-expand-lg   ">
+                <div class="container-fluid">
+                    <a class="navbar-brand" href="/">NStore</a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="navbarNav">
+                        <ul class="navbar-nav">
+                            <li class="nav-item">
+                                <a class="nav-link active" aria-current="page" href="/admin/dashboard">Dashboard</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/admin/category">Danh mục</a>
+                            </li>
+
+                            
+                            <li class="nav-item">
+                                <a class="nav-link" href="/admin/product/index">Sản phẩm</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/admin/user/index">Người dùng</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="/admin/invoice/index">Đơn hàng</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+        </header>
+        <main class="py-3">
+            @RenderBody()
+        </main>
+        <footer class="bg-dark text-light p-2">
+            <div class="footer-content text-center">
+                <p >Design by Phạm Danh Nghĩa</p>
+            </div>
+        </footer>
+
+    </div>
+
+    <script src="/js/jquery-3.7.1.js"></script>
+    <script src="/js/bootstrap.min.js"></script>
+    <script src="/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+
+</html>
